@@ -114,19 +114,19 @@ class GestureReader():
     def get_current_gesture(self):
         return self.currentGesture
 
-    def _rule_matches(self , rule , incoming ):
+    def _rule_matches(self , rule_key , incoming ):
 
         #minimum
-        for params in incoming:
-            check = f"min_{params}"
-            if check in rule:
-                if incoming[check] < rule[params]:
+        for field in incoming:
+            check = f"min_{field}"
+            if check in rule_key:
+                if incoming[field] < rule_key[check]:
                     return False
         #maximum
-        for params in incoming:
-            check = f"max_{params}"
-            if check in rule:
-                if incoming[check] > rule[params]:
+        for field in incoming:
+            check = f"max_{field}"
+            if check in rule_key:
+                if incoming[field] > rule_key[check]:
                     return False
 
         return True
