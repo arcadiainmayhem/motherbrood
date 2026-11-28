@@ -14,6 +14,7 @@ class PanelDirector():
         self.moodDirector = moodDirector # passed in 
         self.gestureReader = gestureReader
 
+        self.lastButtonPressed = None
         self.lastSentPotValues  = {}
         self.currentPanelButtonTouched = None
 
@@ -45,9 +46,8 @@ class PanelDirector():
 
             self.lastSentPotValues[name] = clamped
 
-            self.panelMessagesForStatus.append(params , value)
 
-            self._send_destination(params , clamped )
+            self._send_destination(name , params , clamped , now )
 
 
         #---for buttons
@@ -65,13 +65,16 @@ class PanelDirector():
             if params.buttonType == BUTTON_TYPES.MOMENTARY and value != 1:
                 continue
 
+            #store lastpressed
+            self.lastButtonPressed = (name, now)
+            
             self.currentPanelButtonTouched = name 
 
             self._send_destination(name, params , value , now)
 
     
     def get_current_panel_button_pressed(self):
-        return self.currentPanelButtonTouched
+        return self.lastButtonPressed
                   
     def _send_destination(self ,name , params, value , now):
 
@@ -86,5 +89,3 @@ class PanelDirector():
             self.gestureReader.on_press(name , now)
             print(f"[PANELDIRECTOR] SENDING NAME TO GESTURE READER -> {name}")
 
-    def get_panel_messages_to_puredata(self ):
-        return [params,value]

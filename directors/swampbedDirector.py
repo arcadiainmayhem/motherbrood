@@ -24,7 +24,7 @@ from hardware.hardwareConstants import MOTHER_PORT,MOTHER_BAUD , MOTHER_PANEL_PO
 
 from led.ledlinkManager import LedLinkManager
 
-from monitoring.status_logger import STATUS_REPORT , REPORT_INTERVAL
+from monitoring.status_logger import STATUS_REPORT , REPORT_INTERVAL , add_event
 
 import time
 
@@ -131,12 +131,16 @@ class SwampbedDirector():
             self._report_status(now)
             self.lastReport = now
 
-        #gesture
-        gesture = self.gestureReader.update(now)
-        
-        if gesture is not None:
-            print(f"[SWAMPBEDDIRECTOR] Gesture: {gesture} Received. Calling Mood Director")
-            self.moodDirector.on_gesture(gesture , now)
+        try:
+            #gesture
+            gesture = self.gestureReader.update(now)
+            
+            if gesture is not None:
+                print(f"[SWAMPBEDDIRECTOR] Gesture: {gesture} Received. Calling Mood Director")
+                self.moodDirector.on_gesture(gesture , now)
+        except Exception as e:
+            add_event(f"gesture_failed as {e}")
+            traceback.print_exc()
 
     #probably can combine later if theres time 
 
@@ -157,7 +161,10 @@ class SwampbedDirector():
                 }
             elif address.startswith(PANEL_PREFIX):
                 name = address[len(PANEL_PREFIX):]
-                panelStatusMessages[name] = value
+                panelStatusMessages[name] = {
+                    "value" : value,
+                    "age" : round(now - sent_at, 1),
+                }
             else:
                 print(f"[SWAMPBEDDIRECTOR Uncognised Address {address}]")
 
@@ -168,6 +175,7 @@ class SwampbedDirector():
 
         STATUS_REPORT["panel_messages_to_puredata"] = panelStatusMessages
 
+        STATUS_REPORT["current_pot_values"] = self.panelDirector.get_current_pot_values()
         STATUS_REPORT["current_button_press"] = self.panelDirector.get_current_panel_button_pressed()
 
         STATUS_REPORT["current_active_gesture"] = self.gestureReader.get_current_gesture()

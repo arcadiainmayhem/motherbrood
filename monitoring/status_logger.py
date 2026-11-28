@@ -23,6 +23,7 @@ STATUS_REPORT ={
 
      "panel_messages_to_puredata":  None,
 
+     "current_pot_values" : None,
      "current_button_press" : None,
 
      "current_active_gesture" :  None,
