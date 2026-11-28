@@ -223,7 +223,7 @@ class MoodDirector():
                         final = clamp(value + step, 0.0 , baseline)
                         
                         
-                self.state[x] = final
+                    self.state[x] = final
                 
         self.lastUpdate = now
 
