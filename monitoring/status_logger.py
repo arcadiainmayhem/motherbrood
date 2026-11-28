@@ -1,6 +1,6 @@
 
 import copy
-from time import time
+import time
 from collections import deque
 
 REPORT_INTERVAL = 10
@@ -8,6 +8,11 @@ REPORT_INTERVAL = 10
 #length with size limit
 EVENTS =  deque(maxlen=50)
 
+
+COMMANDS = {
+    "shutdown" : False,
+    "restart" : False
+}
 
 STATUS_REPORT ={
 
@@ -37,7 +42,7 @@ STATUS_REPORT ={
 
 
 def add_event(text ):
-    now = time.strfttime("%H:%M:%S")
+    now = time.strftime("%H:%M:%S")
     EVENTS.append((text, now ))
 
 def get_error_report():
