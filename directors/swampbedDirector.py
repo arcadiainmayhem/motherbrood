@@ -142,7 +142,7 @@ class SwampbedDirector():
 
     def _report_status(self , now):
         #pulls data of current status for logger to take
-        active_cicadas = self.swarm.active_count()
+        active_cicadas = self.swarm.active_count(now)
         calling_count = self.swarm.calling_count(now)   
 
         cicadaStatusMessages = {} 
