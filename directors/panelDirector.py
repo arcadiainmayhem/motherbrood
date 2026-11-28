@@ -75,6 +75,9 @@ class PanelDirector():
     
     def get_current_panel_button_pressed(self):
         return self.lastButtonPressed
+
+    def get_current_pot_values(self):
+        return dict(self.lastSentPotValues)
                   
     def _send_destination(self ,name , params, value , now):
 
