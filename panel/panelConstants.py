@@ -31,7 +31,6 @@ class PotParams:
 class ButtonParams:
     # meaning:str
     destination : DESTINATION_PLACES
-    name : str
     buttonType: BUTTON_TYPES    
 
 POT_DEADBAND = 0.005
