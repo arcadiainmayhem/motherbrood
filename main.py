@@ -17,8 +17,9 @@ def main():
 
         print("[MAIN] Swampbed Started Successfully ")     
 
+        #start status server to monitor
+        start_status_server()
 
-        start_status_server.start()
         print("[MAIN] Status Server Started Successfully ")     
 
         while True:
