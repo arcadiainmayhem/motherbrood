@@ -1,6 +1,6 @@
 from core.installationConstants import STATUS_SERVER_PORT
 from flask import Flask , render_template , redirect , jsonify
-from monitoring.status_logger import get_snapshot
+from monitoring.status_logger import get_snapshot , get_error_report
 import threading
 import time
 
@@ -26,14 +26,17 @@ app = Flask(__name__)
 
 @app.route("/")
 def index():
-    return print(f"[STATUS SERVER LIVE]")
-
+    return render_template("monitoring_status.html")
 
 
 
 @app.route("/status")
 def check_status():
     return jsonify(get_snapshot())
+
+@app.route("/error")
+def get_errors():
+    return jsonify(get_error_report()) 
 
 
 

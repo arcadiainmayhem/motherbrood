@@ -1,8 +1,13 @@
 
 import copy
-
+from time import time
+from collections import deque
 
 REPORT_INTERVAL = 10
+
+#length with size limit
+EVENTS =  deque(maxlen=50)
+
 
 STATUS_REPORT ={
 
@@ -22,10 +27,24 @@ STATUS_REPORT ={
      "current_zone_touched" :  None,
 }
 
+#events tracking
+    #port loss
+    #port missing
+    #bug missing
+    #pd restarted
 
 
 
+
+def add_event(text ):
+    now = time.strfttime("%H:%M:%S")
+    EVENTS.append((text, now ))
+
+def get_error_report():
+    return list(EVENTS)
 
 def get_snapshot():
-    copy.deepcopy(STATUS_REPORT)
-    return STATUS_REPORT
+    copied = copy.deepcopy(STATUS_REPORT)
+    #show recent events in snapshot
+    copied["recent_events"] = get_error_report()
+    return copied

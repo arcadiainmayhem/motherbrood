@@ -24,7 +24,7 @@ from hardware.hardwareConstants import MOTHER_PORT,MOTHER_BAUD , MOTHER_PANEL_PO
 
 from led.ledlinkManager import LedLinkManager
 
-from monitoring.status_logger import STATUS_REPORT
+from monitoring.status_logger import STATUS_REPORT , REPORT_INTERVAL
 
 import time
 
