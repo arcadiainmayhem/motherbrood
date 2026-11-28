@@ -77,7 +77,8 @@ class MoodDirector():
                 kept.append(entry)
         self.gestureLog = kept
 
-        print(f"[MOODDIRECTOR] Curren State { self.state }")
+        #print every time
+        print(f"[MOODDIRECTOR] Current State { self.state }")
 
         self.fading_state_values(self.state,now)
 
@@ -114,12 +115,12 @@ class MoodDirector():
         for drive in incoming:
             check = f"min_{drive}"
             if check in rule:
-                if incoming[drive] < rule[check]:     
+                if incoming[check] < rule[drive]:     
                     return False
         #maximum        
             check = f"max_{drive}"
             if check in rule:
-                if incoming[drive] > rule[check]: 
+                if incoming[check] > rule[drive]: 
                     return False       
         
         return True

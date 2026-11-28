@@ -19,6 +19,18 @@
 
         refresh();
         setInterval(refresh, 1000);
+
+    </script>
+
+
+    <button onclick="sendCommand('shutdown')">Shutdown</button>
+    <button onclick="sendCommand('restart')">Restart</button>
+
+    <script>
+        async function sendComand(name) {
+            if (!confirm(name + "?")) return; //shows browser confirm box
+            await fetch("/" + name, { method: "POST" });
+        }
     </script>
 </body>
 

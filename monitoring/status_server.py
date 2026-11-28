@@ -1,6 +1,6 @@
 from core.installationConstants import STATUS_SERVER_PORT
 from flask import Flask , render_template , redirect , jsonify
-from monitoring.status_logger import get_snapshot , get_error_report
+from monitoring.status_logger import get_snapshot , get_error_report ,COMMANDS , add_event
 import threading
 import time
 
@@ -38,7 +38,17 @@ def check_status():
 def get_errors():
     return jsonify(get_error_report()) 
 
+@app.route("/shutdown",methods=["POST"])
+def shutdown():
+    COMMANDS["shutdown"] = True
+    add_event("shutdown_requested") 
+    return "ok"
 
+@app.route("/restart",methods=["POST"])
+def restart():
+    COMMANDS["restart"] = True
+    add_event("restart_requested") 
+    return "ok"
 
 def _run():
     app.run(host = "0.0.0.0" , 

@@ -1,6 +1,9 @@
 
 from directors.swampbedDirector import SwampbedDirector
 from monitoring.status_server import start_status_server
+from monitoring.status_logger import COMMANDS
+from core.installationConstants import DEV_MODE
+import subprocess
 import time
 
 def main():
@@ -28,13 +31,21 @@ def main():
             swampbed.tick(now)           
 
 
+            if COMMANDS["shutdown"] or COMMANDS["restart"]:
+                break
+
     except KeyboardInterrupt:
         #stop
         pass
 
     finally:
         swampbed.stop()
-        print("[MAIN] Swamp Stopped")
+        print("[MAIN] Swamp Stopped")   
+
+
+        #finally shutdown
+        if COMMANDS["shutdown"] and not DEV_MODE:
+            subprocess.run(["sudo", "shutdown","-h","now"])
 
 if __name__ == "__main__":
     main()
