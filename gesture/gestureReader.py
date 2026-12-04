@@ -112,11 +112,10 @@ class GestureReader():
         return gesture
 
     def get_current_gesture(self):
-        name = self.currentGesture.name()
-        if name is None:
+        if self.currentGesture is None:
             return GESTURES.POKE
         
-        return name
+        return self.currentGesture
     
     def _rule_matches(self , rule_key , incoming ):
 

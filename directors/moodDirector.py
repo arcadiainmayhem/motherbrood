@@ -127,19 +127,16 @@ class MoodDirector():
         for drive in incoming:
             check = f"min_{drive}"
             if check in rule:
-                if incoming[check] < rule[drive]:     
+                                
+   
+                
+                if incoming[drive] > rule[check]:     
                     return False
-                
-                    print(f"check:" ,check , "drive:" , drive)
 
-                print("incoming keys" , list(incoming.keys()))
-                print("rule keys", list(rule.keys()))
-        
-                
         #maximum        
             check = f"max_{drive}"
             if check in rule:
-                if incoming[check] > rule[drive]: 
+                if incoming[drive] > rule[check]: 
                     return False       
 
    
