@@ -170,7 +170,7 @@ class Broodswarm:
 
 
 
-        values = self.arousals()
+        values = self.arousals(now)
 
         if not values:
             return 0.0
