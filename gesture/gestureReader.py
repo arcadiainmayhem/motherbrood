@@ -112,8 +112,12 @@ class GestureReader():
         return gesture
 
     def get_current_gesture(self):
-        return self.currentGesture.name()
-
+        name = self.currentGesture.name()
+        if name is None:
+            return GESTURES.POKE
+        
+        return name
+    
     def _rule_matches(self , rule_key , incoming ):
 
         #minimum

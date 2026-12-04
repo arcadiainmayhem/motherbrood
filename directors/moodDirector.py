@@ -129,12 +129,20 @@ class MoodDirector():
             if check in rule:
                 if incoming[check] < rule[drive]:     
                     return False
+                
+                    print(f"check:" ,check , "drive:" , drive)
+
+                print("incoming keys" , list(incoming.keys()))
+                print("rule keys", list(rule.keys()))
+        
+                
         #maximum        
             check = f"max_{drive}"
             if check in rule:
                 if incoming[check] > rule[drive]: 
                     return False       
-        
+
+   
         return True
     
     def _pick_mood(self,now):
