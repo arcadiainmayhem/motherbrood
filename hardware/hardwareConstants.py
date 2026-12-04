@@ -10,8 +10,6 @@ HARDWARE = {
         "pd_audio_device": "snd_rpi_hifiberry_dacplus (plug-in)",
 
         #commented out because of by-id confliced
-        #"mother_port": "/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0", #ESP32 C3 SUPERMINI  - MOTHER 
-        #"panel_port": "/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0", #ESP32 38 PIN - PANEL
 
         #using by path
         "mother_port": "/dev/serial/by-path/platform-fd500000.pcie-pci-0000:01:00.0-usb-0:1.3:1.0", #ESP32 C3 SUPERMINI  - MOTHER 

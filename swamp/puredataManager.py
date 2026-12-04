@@ -142,6 +142,8 @@ class PuredataManager:
 
             return None
 
+        
+
         result = subprocess.run(
             [PD_BINARY , "-nogui","-alsa","-listdev","-send","pd quit"],
             capture_output=True,

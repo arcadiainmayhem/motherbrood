@@ -1,5 +1,6 @@
 
 from mood.moodConstants import MOTHERMOODS , MOOD_RULES , MIN_DWELL , TOUCH_EXPIRY , STARTINGMOTHERMOOD , MOOD , GESTURES, MOODPARAMS, BASELINE, GESTURE_EXPIRY , TOUCH_EFFECTS , DECAY_VALUE , JITTER , GESTURE_EFFECTS
+from swamp.bed.swampbedConstants import MOOD_PREFIX
 from led.ledConstants import ZoneId
 import time
 import random
@@ -8,9 +9,10 @@ from core.utilities import clamp
 class MoodDirector():
 
     #starting mood + ref to link manager
-    def __init__(self , LedLinkManager):
+    def __init__(self , LedLinkManager , PuredataManager):
         self.ledlink = LedLinkManager
-
+        self.puredataManager = PuredataManager
+        
         #initialises initial mood
         self.currentMood = STARTINGMOTHERMOOD
 
@@ -65,6 +67,8 @@ class MoodDirector():
         if target != self.currentMood and (now - self.moodStart) >= MIN_DWELL:
             self.change_mood(target , now)
 
+
+
         #reset
         self.touchTimes = [t for t in self.touchTimes if now - t <= TOUCH_EXPIRY]
    
@@ -92,6 +96,8 @@ class MoodDirector():
 
         self._send_mood(mood)
  
+    def send_mood(self , now ):
+        self.puredataManager.send()
 
     def reapply(self):
         self._send_mood(self.currentMood)
@@ -99,7 +105,13 @@ class MoodDirector():
     def _send_mood(self, mood ):
 
         led = MOTHERMOODS[mood]["led"]
+        sound = MOTHERMOODS[mood]["sound"]
 
+        #send mood to PD
+        for name , value in sound.items():
+            self.puredataManager.send(f"{MOOD_PREFIX}{name}" , value)
+
+        #send led to zone
         for zone in ZoneId:
 
             pid = led["passive"]

@@ -16,12 +16,18 @@ COMMANDS = {
 
 STATUS_REPORT ={
 
+
+     "cicadas" : None,
      "current_active_cicadas" :  None,
      "current_calling_cicadas" : 0,
+
+     "cicada_swarm":None,
 
      "cicada_messages_to_puredata" :  None,
 
      "panel_messages_to_puredata":  None,
+
+     "mapped" : None,
 
      "current_pot_values" : None,
      "current_button_press" : None,

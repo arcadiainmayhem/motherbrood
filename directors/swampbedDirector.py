@@ -17,7 +17,7 @@ from swamp.bed.bedmapper import Bedmapper
 
 from swamp.cicada.cicadaConstants import BROOD_IDS
 from swamp.cicada.swarmReader import SwarmReader
-from swamp.bed.swampbedConstants import BED_PREFIX , PANEL_PREFIX
+from swamp.bed.swampbedConstants import BED_PREFIX , PANEL_PREFIX , MOOD_PREFIX
 
 from core.installationConstants import MODE 
 from hardware.hardwareConstants import MOTHER_PORT,MOTHER_BAUD , MOTHER_PANEL_PORT , MOTHER_LED_PORT
@@ -66,7 +66,7 @@ class SwampbedDirector():
         #setup gesture reader
         self.gestureReader = GestureReader()
         #setup mooddirector
-        self.moodDirector = MoodDirector(self.ledLink)
+        self.moodDirector = MoodDirector(self.ledLink , self.puredatabed)
         #setup motherpanel director
         self.panelDirector = PanelDirector(self.motherPanel , self.puredatabed , self.moodDirector , self.gestureReader)
    
@@ -165,15 +165,31 @@ class SwampbedDirector():
                     "value" : value,
                     "age" : round(now - sent_at, 1),
                 }
+            elif address.startswith(MOOD_PREFIX):
+                name = address[len(MOOD_PREFIX):]
+                panelStatusMessages[name] = {
+                    "value" : value,
+                    "age" : round(now - sent_at, 1),
+                }                
             else:
                 print(f"[SWAMPBEDDIRECTOR Uncognised Address {address}]")
+
+        cicadas =self.swarm.status(now)
+        swarm = self.swarmReader.status(now)
+        mapped = self.bedmapper.bedvalues.copy()
+
+        STATUS_REPORT["cicadas"] = cicadas
 
         STATUS_REPORT["current_active_cicadas"] = active_cicadas
         STATUS_REPORT["current_calling_cicadas"] = calling_count
 
+        STATUS_REPORT["cicada_swarm"] = swarm
+
         STATUS_REPORT["cicada_messages_to_puredata"]  = cicadaStatusMessages
 
         STATUS_REPORT["panel_messages_to_puredata"] = panelStatusMessages
+
+        STATUS_REPORT["mapped"] = mapped
 
         STATUS_REPORT["current_pot_values"] = self.panelDirector.get_current_pot_values()
         STATUS_REPORT["current_button_press"] = self.panelDirector.get_current_panel_button_pressed()

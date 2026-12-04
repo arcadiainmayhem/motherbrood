@@ -1,10 +1,10 @@
 
 
-from swamp.cicada.cicadaConstants import SWARM_DENSITY_PEAK_HIGH_THRESHOLD , SWARM_DENSITY_PEAK_LOW_THRESHOLD
+from swamp.cicada.cicadaConstants import SWARM_DENSITY_PEAK_HIGH_THRESHOLD , SWARM_DENSITY_PEAK_LOW_THRESHOLD , HANDLING_FULL_FLIPS , SHADOW_FULL , NOTICED_HIGH_THRESHOLD  , NOTICED_LOW_THRESHOLD  , DISTURBED_HIGH_THRESHOLD, DISTURBED_LOW_THRESHOLD
 from swamp.bed.swampbedConstants import BED_CONTINUOUS, BED_EVENTS
 import statistics
 from core.utilities import clamp
-
+from swamp.cicada.trigger import Trigger
 
 #continous
 #density  tension rest unrest
@@ -14,15 +14,31 @@ class SwarmReader():
     def __init__(self,broodswarm):
 
         self.broodswarm = broodswarm
-        #flag for events - swarm density
-        self.peak_armed = True
+        #checks for events 
+        self.peak_trigger = Trigger(SWARM_DENSITY_PEAK_HIGH_THRESHOLD , SWARM_DENSITY_PEAK_LOW_THRESHOLD)
+        self.disturbed_trigger = Trigger(DISTURBED_HIGH_THRESHOLD,DISTURBED_LOW_THRESHOLD)
+        self.noticed_trigger =Trigger(NOTICED_HIGH_THRESHOLD ,NOTICED_LOW_THRESHOLD )
 
         self.readers = {
+            #describing life of cicada
             "density" : self.density,
             "tension" : self.tension,
             "rest" : self.rest,
             "unrest" : self.unrest,
-        }
+
+
+        }       
+
+    def status(self , now ):
+        swarm_status = {}
+
+        swarm_status = self.read(now)
+
+        swarm_status["handling"] = self.handling(now)
+        swarm_status["shadow"] = self.shadow(now)
+
+        return swarm_status
+
 
     def read(self,now):
         values = {}
@@ -35,10 +51,19 @@ class SwarmReader():
 
         for bug_id in self.broodswarm.get_and_drain_call_onsets():
             events.append(("call_onset",bug_id))
-        if self.swarm_peak(now):
+        if self.peak_trigger.check(self.density(now)):
             events.append(("swarm_peak",1))
+        #disturb - can send per bug? 
+        if self.disturbed_trigger.check(self.handling(now)):
+            events.append(("disturbed", 1))
+        #noticed
+        if self.noticed_trigger.check(self.shadow(now)):
+            events.append(("noticed",1))
+
+            
+
         return events
-    
+
     #-- CONTINUOUS 
 
     #uses time to check exact
@@ -55,7 +80,16 @@ class SwarmReader():
         return current_density
 
 
+    def handling(self,now):
+        return clamp(self.broodswarm.tilt_flips(now)/ HANDLING_FULL_FLIPS ,0 , 1)
 
+
+    def shadow(self , now):
+        drops = self.broodswarm.light_drops(now)
+
+        if not drops:
+            return 0.0
+        return clamp(max(drops) / SHADOW_FULL , 0 , 1)
 
     def tension(self , now):
         return self.broodswarm.mean_arousal(now)
@@ -78,33 +112,11 @@ class SwarmReader():
 
     #spread of arousal 
     def unrest(self,now):
-        active_bugs = self.broodswarm._active_bugs(now)
+        values = self.broodswarm.arousals(now)
 
-        current_arousal_value = []
-
-        for row in active_bugs:
-            current_arousal_value.append(row["arousal"])
-
-        if current_arousal_value == []:
+        if not values:
             return 0.0
-        
+        return clamp(statistics.pstdev(values) * 2 , 0 , 1)
 
-        standard_deviation = statistics.pstdev(current_arousal_value)
+ 
 
-        unrest_value = clamp(standard_deviation * 2 , 0 , 1)
-
-        return unrest_value 
-
-    #----Events
-
-    def swarm_peak(self,now):
-
-        current_density = self.density(now)
-        if self.peak_armed == True and current_density > SWARM_DENSITY_PEAK_HIGH_THRESHOLD:
-            self.peak_armed = False
-            return True
-        elif self.peak_armed == False and current_density < SWARM_DENSITY_PEAK_LOW_THRESHOLD:
-            self.peak_armed = True
-            return False
-        else:
-            return False

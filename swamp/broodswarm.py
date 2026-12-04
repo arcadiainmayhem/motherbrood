@@ -1,12 +1,15 @@
-from swamp.cicada.cicadaConstants import BROOD_TIMEOUT , BUG_FRAME , CICADASTATES , CALLING_HOLD
+from swamp.cicada.cicadaConstants import BROOD_TIMEOUT , BUG_FRAME , CICADASTATES , CALLING_HOLD , TILT_WINDOW ,LIGHT_BASELINE_RATE , BATTERY_LOW_MV, PERSONALITY_NAMES
+from collections import deque
 
 class Broodswarm:
 
     def __init__(self , brood_ids):
         #container for cicadas
         self.broodlings = {}
+        
         self.call_onsets = []
         #initialise broodlings
+        self.tilt_log = deque() #for time, bugid, flips
 
         for broodling in brood_ids:
 
@@ -19,7 +22,8 @@ class Broodswarm:
                     row[name] = None
 
             row["last_seen"] = None
-
+            
+            row["light_baseline"] = None
         
 
     def update(self , frame, now):
@@ -48,7 +52,17 @@ class Broodswarm:
         #time specific
         row["last_seen"] = now
 
+        #tilt specific
+        flips = frame["tiltFlips"]
+        if flips:
+            self.tilt_log.append((now,brood_id,flips))
+        self._trim_tilts(now)
 
+        #light specific - once every packet
+        light = frame["light"] / 255
+        if row["light_baseline"] is None:
+            row["light_baseline"] = light
+        row["light_baseline"] += (light - row["light_baseline"]) * LIGHT_BASELINE_RATE
 
         #after copying
         current_state = row["state"]
@@ -63,7 +77,57 @@ class Broodswarm:
                 self.call_onsets.append(brood_id)
 
         
+    def status(self,now):
 
+        swarm_status ={}
+
+        self._trim_tilts(now)
+        
+        for brood_id,row in self.broodlings.items():
+            bug_status = {}
+
+            bug_status["id"] = brood_id
+
+            if row["last_seen"] is None:
+                bug_status["seen"] = False
+                swarm_status[brood_id] = bug_status
+                continue
+
+            bug_status["seen"] = True  
+
+        
+            bug_status["state"] = row["state"]
+            bug_status["arousal"] = row["arousal"]
+
+            #will get number
+            personality = PERSONALITY_NAMES[row["personality"]]
+            bug_status["personality"]= personality
+
+
+            #SENSORS
+            #battery
+            battery_low = row["batteryMv"] <= BATTERY_LOW_MV
+            bug_status["batteryMv"] = row["batteryMv"]
+            bug_status["battery_low"] = battery_low
+            
+
+            #get tilt log for specific bug
+            bug_status["tiltFlips"] = sum(flips for _, bug_id, flips in self.tilt_log if bug_id == brood_id)
+
+            #lastSeen
+            seen_ago = now - row["last_seen"]
+            bug_status["seen_ago"] = seen_ago
+
+            #light
+            drop =  self.light_drops(now)
+            bug_status["light"] = row["light"] / 255
+            bug_status["light_baseline"] = row["light_baseline"]
+            bug_status["light_drops"] = self._light_drop(row)
+
+
+            swarm_status[brood_id] = bug_status
+
+        return swarm_status
     #return values of broodlings
 
     def seen_recently(self, brood_id , now):
@@ -103,25 +167,23 @@ class Broodswarm:
 
 
     def mean_arousal(self , now):
-        arousal = 0
-        
-        rows = self._active_bugs(now)
-
-        if not rows:
-            #print("[BROODSWARM] NO ACTIVE BUGS TO CALCULATE AROUSAL")
-            return 0.0 #because float
-
-        count = len(rows)
-
-        for i in range(count):
-            arousal += rows[i]["arousal"] 
-
-        mean_arousal = arousal / count
-
-        return mean_arousal
 
 
 
+        values = self.arousals()
+
+        if not values:
+            return 0.0
+
+        return sum(values) / len(values)
+
+    def arousals(self,now):
+        values = []
+
+        for row in self._active_bugs(now):
+            values.append(row["arousal"])
+
+        return values
 
     def active_count(self, now):
         total = len(self._active_bugs(now)) #returns int
@@ -144,3 +206,36 @@ class Broodswarm:
         onset = self.call_onsets
         self.call_onsets = []
         return onset
+
+ 
+    
+    def tilt_flips(self,now):
+        #drop entries older than the window
+        self._trim_tilts(now)
+        return sum(flips for _ , _, flips in self.tilt_log)
+
+    def _trim_tilts(self,now):
+        while self.tilt_log and now - self.tilt_log[0][0] > TILT_WINDOW:
+            self.tilt_log.popleft()
+
+    #light
+    
+    def _light_drop(self,row):
+
+        baseline = row["light_baseline"]
+
+        light = row["light"] / 255
+        if baseline is None or baseline == 0:
+            return None
+        else:
+            return (baseline - light) / baseline
+    
+    def light_drops(self,now):
+        drops = []
+        for row in self._active_bugs(now):
+                drop = self._light_drops(row)
+
+                if drop is not None:
+                    drops.append(drop)
+
+        return drops

@@ -1,5 +1,5 @@
 from swamp.bed.swampbedConstants import BED_CONTINUOUS
-from core.utilities import *
+from core.utilities import scale, clamp , smoothing
 
 
 class Bedmapper:

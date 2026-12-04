@@ -19,6 +19,7 @@ MODES= {
         "open_led_serial" : True,
         "osc_target_ip" : "127.0.0.1",
         "hardware" : "pi",
+        "audio_output" : "headphones"
     },
     "pi_remote" : {
         "launch_pd" : False,
@@ -27,6 +28,7 @@ MODES= {
         "open_led_serial" : True,
         "osc_target_ip" : "192.168.1.47",
         "hardware" : "pi",
+        "audio_output" : "headphones"
 
     },
     "windows" : {
@@ -36,6 +38,7 @@ MODES= {
         "open_led_serial" : True,
         "osc_target_ip" : "127.0.0.1",
         "hardware" : "pi",
+        "audio_output" : "speaker"
 
     },
 }
@@ -46,6 +49,8 @@ OPEN_PANEL_SERIAL = _m["open_panel_serial"]
 OPEN_BUG_SERIAL = _m["open_bug_serial"]
 OPEN_LED_SERIAL = _m["open_led_serial"]
 OSC_TARGET_IP = _m["osc_target_ip"]
+
+AUDIO_OUTPUT = _m["audio_output"]
 
 #for troubleshooting
 

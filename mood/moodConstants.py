@@ -95,120 +95,43 @@ MOTHERMOODS = {
 
   MOOD.IDLE : {    
       "led" : { "passive" : PassiveId.PASSIVE_CALM,  "overlay" : OverlayId.OVERLAY_TOUCHFLASH},
-      "sound":{  },
+      "sound":{ "tone":0.0 , "space":0.5 ,"restless":1.0 },
   },
   MOOD.PLACATED : {
       "led" : {"passive" : PassiveId.PASSIVE_CALM, "overlay" :  OverlayId.OVERLAY_BLOOM,},
-      "sound":{    },
+      "sound":{ "tone":-0.05 , "space":0.6 ,"restless":0.8   },
   },
   MOOD.WARY : {
-    "led" : {
-          #zone - animation
-          "passive" : 
-              PassiveId.PASSIVE_WATCHFUL, 
-          
-          "overlay" : 
-              OverlayId.OVERLAY_TOUCHFLASH,
-          
-      },
-      "sound":{
-          
-      },
-      
+    "led" : {"passive" : PassiveId.PASSIVE_WATCHFUL, "overlay" : OverlayId.OVERLAY_TOUCHFLASH,  },
+      "sound":{ "tone":0.1 , "space":0.3 ,"restless":1.2   },
   },
   MOOD.OBSERVANT : {
-        "led" : {
-          #zone - animation
-          "passive" : 
-              PassiveId.PASSIVE_WATCHFUL, 
-          
-          "overlay" : 
-              OverlayId.OVERLAY_BLOOM,
-          
-      },
-      "sound":{
-          
-      },
-
+        "led" : { "passive" :  PassiveId.PASSIVE_WATCHFUL, "overlay" : OverlayId.OVERLAY_BLOOM, },
+      "sound":{"tone":0.05 , "space":0.4 ,"restless":1.0  },
   },
   MOOD.FURIOUS : {
-      "led" : {
-          #zone - animation
-          "passive" : 
-              PassiveId.PASSIVE_AGITATED, 
-          
-          "overlay" :
-              OverlayId.OVERLAY_TOUCHFLASH,
-          
-      },
-      "sound":{
-          
-      },
-
-    },        
+      "led" : {"passive" : PassiveId.PASSIVE_AGITATED,  "overlay" :OverlayId.OVERLAY_TOUCHFLASH, },
+      "sound":{ "tone":0.2, "space":0.25 ,"restless":1.5   },
+  },        
   
   MOOD.EXCITED : {
-       "led" : {
-          #zone - animation
-          "passive" : 
-              PassiveId.PASSIVE_ELATED, 
-          
-          "overlay" : 
-              OverlayId.OVERLAY_SPARKLE,
-          
-      },
-      "sound":{
-          
-      },
-
+       "led" : { "passive" : PassiveId.PASSIVE_ELATED, "overlay" : OverlayId.OVERLAY_SPARKLE,  },
+      "sound":{ "tone":0.15, "space":0.5 ,"restless":1.4   },
   },         
     
   MOOD.MATERNAL : {
-      "led" : {
-          #zone - animation
-          "passive" : 
-              PassiveId.PASSIVE_NURTURING, 
-          
-          "overlay" : 
-              OverlayId.OVERLAY_BLOOM,
-          
-      },
-      "sound":{
-          
-      },
-
+      "led" : { "passive" :  PassiveId.PASSIVE_NURTURING,  "overlay" :  OverlayId.OVERLAY_BLOOM,},
+      "sound":{"tone":-0.1, "space":0.7 ,"restless":0.8  },
   },          
     
   MOOD.PREACHY : {
-      "led" : {
-          #zone - animation
-          "passive" : 
-              PassiveId.PASSIVE_NURTURING, 
-        
-          "overlay" : 
-              OverlayId.OVERLAY_TOUCHFLASH,
-          
-      },
-      "sound":{
-          
-      },
-
+      "led" : { "passive" :  PassiveId.PASSIVE_NURTURING,  "overlay" :  OverlayId.OVERLAY_TOUCHFLASH,},
+      "sound":{"tone":0.05, "space":0.45 ,"restless":1.1 },
   },          
    
   MOOD.GACHA : {
-       "led" : {
-          #zone - animation
-          "passive" : 
-              PassiveId.PASSIVE_ELATED, 
-          
-          "overlay" : 
-              OverlayId.OVERLAY_SPARKLE,
-          
-      },
-      "sound":{
-          
-      },
-
+       "led" : {"passive" : PassiveId.PASSIVE_ELATED, "overlay" :  OverlayId.OVERLAY_SPARKLE,},
+      "sound":{"tone":0.15, "space":0.65 ,"restless":1.3 },
   },         
 }   
 
